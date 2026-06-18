@@ -1,0 +1,201 @@
+.workflow-editor-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 120px);
+}
+
+.workflow-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 10px;
+}
+
+.workflow-toolbar input {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.workflow-toolbar input:first-of-type {
+  font-weight: 600;
+  font-size: 16px;
+  width: 250px;
+}
+
+.workflow-toolbar button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.workflow-toolbar .save-btn {
+  background: #10b981;
+  color: #fff;
+}
+
+.workflow-toolbar .back-btn {
+  background: #6b7280;
+  color: #fff;
+}
+
+.workflow-canvas-container {
+  display: flex;
+  flex: 1;
+  gap: 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.node-palette {
+  width: 180px;
+  background: #f9fafb;
+  border-right: 1px solid #ddd;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.node-palette h3 {
+  font-size: 13px;
+  color: #6b7280;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.palette-item {
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: grab;
+  text-align: center;
+  border: 1px solid #e5e7eb;
+  user-select: none;
+}
+
+.palette-item:active { cursor: grabbing; }
+.palette-item.start { background: #d1fae5; color: #065f46; border-color: #10b981; }
+.palette-item.end { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+.palette-item.status { background: #dbeafe; color: #1e40af; border-color: #3b82f6; }
+.palette-item.condition { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+.palette-item.gate { background: #ede9fe; color: #5b21b6; border-color: #8b5cf6; }
+
+.react-flow-canvas { flex: 1; }
+
+.node-config-panel {
+  width: 240px;
+  background: #f9fafb;
+  border-left: 1px solid #ddd;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.node-config-panel h3 { font-size: 14px; margin-bottom: 12px; }
+
+.node-config-panel label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 4px;
+  margin-top: 10px;
+}
+
+.node-config-panel input,
+.node-config-panel select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.workflow-node {
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 80px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.workflow-node.start-node {
+  background: #10b981;
+  color: #fff;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.workflow-node.end-node {
+  background: #ef4444;
+  color: #fff;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px double #fff;
+  outline: 2px solid #ef4444;
+}
+
+.workflow-node.status-node { background: #3b82f6; color: #fff; border-radius: 8px; }
+
+.workflow-node.condition-node {
+  background: #f59e0b;
+  color: #fff;
+  transform: rotate(45deg);
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.workflow-node.condition-node .label { transform: rotate(-45deg); font-size: 11px; }
+
+.workflow-node.gate-node {
+  background: #8b5cf6;
+  color: #fff;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.workflow-list { list-style: none; }
+
+.workflow-list-item {
+  background: #fff;
+  padding: 15px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.workflow-list-item h3 { margin-bottom: 4px; }
+.workflow-list-item .statuses { font-size: 13px; color: #6b7280; }
+
+.workflow-list-item .actions button {
+  background: none;
+  border: 1px solid #ddd;
+  padding: 6px 12px;
+  margin-left: 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}

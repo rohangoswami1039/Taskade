@@ -1,77 +1,38 @@
-import { useState } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
-import { GET_TASKS, CREATE_TASK, UPDATE_TASK, DELETE_TASK } from './graphql/queries';
-import { TaskForm } from './components/TaskForm';
-import { TaskItem } from './components/TaskItem';
-import { Task, CreateTaskInput, UpdateTaskInput } from './types';
+import { useState, useEffect } from 'react';
+import { TasksPage } from './pages/TasksPage';
+import { WorkflowListPage } from './pages/WorkflowListPage';
+import { WorkflowEditorPage } from './pages/WorkflowEditorPage';
 
-interface TasksData {
-  tasks: Task[];
+function getRoute(): { page: string; id?: string } {
+  const hash = window.location.hash.slice(1) || '/tasks';
+  if (hash === '/tasks') return { page: 'tasks' };
+  if (hash === '/workflows') return { page: 'workflows' };
+  if (hash === '/workflows/new') return { page: 'workflow-editor' };
+  if (hash.startsWith('/workflows/')) return { page: 'workflow-editor', id: hash.split('/')[2] };
+  return { page: 'tasks' };
 }
 
 export function App(): JSX.Element {
-  const { loading, error, data } = useQuery<TasksData>(GET_TASKS);
-  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [route, setRoute] = useState(getRoute);
 
-  const [createTask] = useMutation(CREATE_TASK, {
-    refetchQueries: [{ query: GET_TASKS }],
-  });
-
-  const [updateTask] = useMutation(UPDATE_TASK, {
-    refetchQueries: [{ query: GET_TASKS }],
-  });
-
-  const [deleteTask] = useMutation(DELETE_TASK, {
-    refetchQueries: [{ query: GET_TASKS }],
-  });
-
-  const handleCreate = async (input: CreateTaskInput): Promise<void> => {
-    await createTask({ variables: { input } });
-  };
-
-  const handleUpdate = async (id: string, input: UpdateTaskInput): Promise<void> => {
-    await updateTask({ variables: { id, input } });
-    setEditingTask(null);
-  };
-
-  const handleDelete = async (id: string): Promise<void> => {
-    await deleteTask({ variables: { id } });
-  };
-
-  const handleStatusChange = async (id: string, status: string): Promise<void> => {
-    await updateTask({ variables: { id, input: { status } } });
-  };
+  useEffect(() => {
+    const onHashChange = () => setRoute(getRoute());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   return (
     <div className="container">
+      <nav style={{ display: 'flex', gap: 16, marginBottom: 20 }}>
+        <a href="#/tasks" style={{ fontWeight: route.page === 'tasks' ? 'bold' : 'normal' }}>Tasks</a>
+        <a href="#/workflows" style={{ fontWeight: route.page === 'workflows' ? 'bold' : 'normal' }}>Workflows</a>
+      </nav>
+
       <h1>Taskade</h1>
 
-      <TaskForm
-        onSubmit={
-          editingTask
-            ? (input: CreateTaskInput) => handleUpdate(editingTask.id, input)
-            : handleCreate
-        }
-        initialData={editingTask}
-        onCancel={editingTask ? () => setEditingTask(null) : undefined}
-      />
-
-      {loading && <p className="loading">Loading tasks...</p>}
-      {error && <p className="error">Error: {error.message}</p>}
-
-      {data && (
-        <ul className="task-list">
-          {data.tasks.map((task) => (
-            <TaskItem
-              key={task.id}
-              task={task}
-              onEdit={() => setEditingTask(task)}
-              onDelete={() => handleDelete(task.id)}
-              onStatusChange={(status: string) => handleStatusChange(task.id, status)}
-            />
-          ))}
-        </ul>
-      )}
+      {route.page === 'tasks' && <TasksPage />}
+      {route.page === 'workflows' && <WorkflowListPage />}
+      {route.page === 'workflow-editor' && <WorkflowEditorPage workflowId={route.id} />}
     </div>
   );
 }

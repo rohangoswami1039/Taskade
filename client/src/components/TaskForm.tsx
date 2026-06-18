@@ -1,5 +1,7 @@
 import { useState, useEffect, FormEvent } from 'react';
-import { Task, CreateTaskInput, TaskStatus } from '../types';
+import { useQuery } from '@apollo/client';
+import { Task, CreateTaskInput, Workflow, LEGACY_STATUSES } from '../types';
+import { GET_WORKFLOWS } from '../graphql/queries';
 
 interface TaskFormProps {
   onSubmit: (input: CreateTaskInput) => Promise<void>;
@@ -7,31 +9,56 @@ interface TaskFormProps {
   onCancel?: () => void;
 }
 
+interface WorkflowsData {
+  workflows: Workflow[];
+}
+
 export function TaskForm({ onSubmit, initialData, onCancel }: TaskFormProps): JSX.Element {
-  const [title, setTitle] = useState<string>('');
-  const [description, setDescription] = useState<string>('');
-  const [status, setStatus] = useState<TaskStatus>(TaskStatus.TODO);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [status, setStatus] = useState('TODO');
+  const [workflowId, setWorkflowId] = useState('');
+
+  const { data: wfData } = useQuery<WorkflowsData>(GET_WORKFLOWS);
+  const workflows = wfData?.workflows || [];
+
+  const selectedWorkflow = workflows.find(w => w.id === workflowId);
+  const availableStatuses = selectedWorkflow ? selectedWorkflow.statuses : LEGACY_STATUSES;
 
   useEffect(() => {
     if (initialData) {
       setTitle(initialData.title);
       setDescription(initialData.description || '');
       setStatus(initialData.status);
+      setWorkflowId(initialData.workflowId || '');
     } else {
       setTitle('');
       setDescription('');
-      setStatus(TaskStatus.TODO);
+      setStatus('TODO');
+      setWorkflowId('');
     }
   }, [initialData]);
+
+  useEffect(() => {
+    if (selectedWorkflow && !initialData) {
+      setStatus(selectedWorkflow.initialStatus);
+    }
+  }, [selectedWorkflow, initialData]);
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
     if (!title.trim()) return;
-    onSubmit({ title: title.trim(), description: description.trim(), status });
+    const input: CreateTaskInput = {
+      title: title.trim(),
+      description: description.trim(),
+      status,
+    };
+    if (workflowId) input.workflowId = workflowId;
+    onSubmit(input);
     if (!initialData) {
       setTitle('');
       setDescription('');
-      setStatus(TaskStatus.TODO);
+      setStatus(selectedWorkflow?.initialStatus || 'TODO');
     }
   };
 
@@ -49,10 +76,16 @@ export function TaskForm({ onSubmit, initialData, onCancel }: TaskFormProps): JS
         value={description}
         onChange={(e) => setDescription(e.target.value)}
       />
-      <select value={status} onChange={(e) => setStatus(e.target.value as TaskStatus)}>
-        <option value={TaskStatus.TODO}>To Do</option>
-        <option value={TaskStatus.IN_PROGRESS}>In Progress</option>
-        <option value={TaskStatus.DONE}>Done</option>
+      <select value={workflowId} onChange={(e) => setWorkflowId(e.target.value)}>
+        <option value="">No Workflow (legacy)</option>
+        {workflows.map(w => (
+          <option key={w.id} value={w.id}>{w.name}</option>
+        ))}
+      </select>
+      <select value={status} onChange={(e) => setStatus(e.target.value)}>
+        {availableStatuses.map(s => (
+          <option key={s} value={s}>{s}</option>
+        ))}
       </select>
       <button type="submit">{initialData ? 'Update Task' : 'Add Task'}</button>
       {onCancel && (
